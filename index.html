@@ -115,10 +115,10 @@
 
     .pharmacist-container h4,
     .carte-container h4 {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #555;
-      margin-bottom: 4px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #333;
+      margin-bottom: 5px;
     }
 
     label {
@@ -232,12 +232,17 @@
       line-height: 1.4;
     }
 
-    #qr-reader-container {
+    #qr-reader-container,
+    #log-qr-reader-container {
       display: none;
       margin-bottom: 10px;
+      background: #000;
+      padding: 6px;
+      border-radius: 10px;
     }
 
-    #qr-reader {
+    #qr-reader,
+    #log-qr-reader {
       width: 100%;
     }
 
@@ -469,7 +474,7 @@
     }
 
     .carte-section {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .carte-schedule-grid {
@@ -493,6 +498,49 @@
       margin-bottom: 5px;
       border-radius: 4px;
       font-size: 0.85rem;
+    }
+
+    /* 服薬履歴 丸バツテーブル */
+    .intake-log-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      text-align: center;
+      background: #fff;
+    }
+
+    .intake-log-table th,
+    .intake-log-table td {
+      border: 1.5px solid #ced4da;
+      padding: 6px 4px;
+    }
+
+    .intake-log-table th {
+      background: #f1f3f5;
+      font-weight: 900;
+      color: #212529;
+    }
+
+    .intake-log-table td.date-col {
+      font-weight: 900;
+      color: #343a40;
+      background: #f8f9fa;
+    }
+
+    .mark-ok {
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .mark-ng {
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .mark-none {
+      color: #adb5bd;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -528,6 +576,9 @@
 
           <div class="edit-patient-section">
             <h3>2. 生活時間（ご飯・お風呂）の設定</h3>
+            <p style="font-size:0.76rem; color:#666; margin-bottom:6px;">
+              ※ここに入力した食事時間をもとに、患者側で食前（30分前）・食後（30分後）のアラームが自動で鳴ります。
+            </p>
             <form id="edit-schedule-form">
               <div class="time-grid">
                 <div>
@@ -617,7 +668,7 @@
         </div>
       </section>
 
-      <!-- 画面3: 診察カルテ & 患者ID案内画面 -->
+      <!-- 画面3: 診察カルテ & 患者の飲んだ記録（丸バツ一覧） -->
       <section id="screen-carte" class="screen">
         <div class="carte-container">
           <div class="carte-header-badge">🩺 診察・服薬カルテ確認</div>
@@ -637,6 +688,19 @@
             <div class="carte-patient-title">
               <span id="carte-name">---</span> 様
               <span class="carte-sub" id="carte-date">登録日: ---</span>
+            </div>
+
+            <!-- 患者の服薬チェック履歴（何月何日・朝昼夕の⭕/❌） -->
+            <div class="carte-section">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <h4 style="margin:0;">📅 飲んだ記録（⭕のんだ / ❌まだ）</h4>
+                <button type="button" id="scan-patient-log-btn" style="background:#2980b9; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">📷 記録QR読取</button>
+              </div>
+              <div id="log-qr-reader-container">
+                <div id="log-qr-reader"></div>
+                <button type="button" id="stop-log-scan-btn" class="cancel-scan-btn">カメラを閉じる</button>
+              </div>
+              <div id="carte-intake-log-area"></div>
             </div>
 
             <div class="carte-section">
@@ -679,12 +743,13 @@
           {
             id: '1001',
             name: '眞野 宏太',
-            updatedAt: '2026/11/16',
+            updatedAt: '2026/11/27',
             memo: '血圧安定。食後の飲み忘れに注意。',
             schedule: JSON.parse(JSON.stringify(defaultSchedule)),
             meds: [
               { name: 'ロキソニン', dosage: '1錠', timing: ['朝（食後）', '昼（食後）', '夕（食後）'] }
-            ]
+            ],
+            intakeLogs: {}
           }
         ]
       };
@@ -694,12 +759,13 @@
         return {
           id: String(p.id),
           name: String(p.name),
-          updatedAt: p.updatedAt || '2026/11/16',
+          updatedAt: p.updatedAt || '2026/11/27',
           memo: p.memo || '',
           schedule: Array.isArray(p.schedule) && p.schedule.length > 0
             ? p.schedule
             : JSON.parse(JSON.stringify(defaultSchedule)),
-          meds: Array.isArray(p.meds) ? p.meds : []
+          meds: Array.isArray(p.meds) ? p.meds : [],
+          intakeLogs: (p.intakeLogs && typeof p.intakeLogs === 'object') ? p.intakeLogs : {}
         };
       }
 
@@ -761,6 +827,20 @@
         let binStr = '';
         bytes.forEach(b => { binStr += String.fromCharCode(b); });
         return 'MED:' + btoa(binStr);
+      }
+
+      function decodePatientLogCode(rawText) {
+        const trimmed = String(rawText || '').trim();
+        const match = trimmed.match(/LOG:[A-Za-z0-9+/=]+/);
+        if (!match) throw new Error('Invalid log code');
+        const raw = match[0].slice(4);
+        const binStr = atob(raw);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+          bytes[i] = binStr.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        return JSON.parse(jsonStr);
       }
 
       function copyTextSafely(text) {
@@ -852,8 +932,20 @@
         return result;
       }
 
+      function getTodayDateStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatMonthDayLabel(dateStr) {
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${Number(parts[1])}月${Number(parts[2])}日`;
+      }
+
       let appData = getData();
       let html5QrCode = null;
+      let logQrScanner = null;
       let draftPatient = null;
 
       function initApp() {
@@ -872,6 +964,7 @@
         function showScreen(targetScreen) {
           if (!targetScreen) return;
           stopScanner();
+          stopLogScanner();
           [step1, step2, stepCarte].forEach(s => {
             if (s) s.classList.remove('active');
           });
@@ -881,6 +974,7 @@
         }
 
         function openEditMedForCurrentPatient() {
+          appData = getData();
           const existing = appData.patients.find(p => String(p.id) === String(appData.currentPatientId)) || appData.patients[0];
           if (!existing) return;
 
@@ -888,6 +982,7 @@
             ...existing,
             schedule: Array.isArray(existing.schedule) ? existing.schedule.map(s => ({ ...s })) : [],
             meds: Array.isArray(existing.meds) ? existing.meds.map(m => ({ ...m, timing: [...(m.timing || [])] })) : [],
+            intakeLogs: existing.intakeLogs ? JSON.parse(JSON.stringify(existing.intakeLogs)) : {},
             isNew: false
           };
 
@@ -900,6 +995,15 @@
 
         renderPatientSelect();
         loadCurrentSchedule();
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === SHARED_STORAGE_KEY) {
+            appData = getData();
+            if (stepCarte && stepCarte.classList.contains('active')) {
+              renderCarteScreen(appData.currentPatientId);
+            }
+          }
+        });
 
         const headerResetBtn = document.getElementById('header-reset-btn');
         if (headerResetBtn) {
@@ -919,6 +1023,7 @@
         const headerCarteBtn = document.getElementById('header-carte-btn');
         if (headerCarteBtn) {
           headerCarteBtn.addEventListener('click', () => {
+            appData = getData();
             renderCarteScreen(appData.currentPatientId);
             showScreen(stepCarte);
           });
@@ -947,6 +1052,7 @@
         }
 
         function proceedToStep2() {
+          appData = getData();
           const newName = patientInput ? patientInput.value.trim() : '';
           const selectedId = patientSelect ? patientSelect.value : '';
 
@@ -971,6 +1077,7 @@
               memo: '',
               schedule: scheduleData,
               meds: [],
+              intakeLogs: {},
               isNew: true
             };
             if (targetPatientName) targetPatientName.textContent = `${draftPatient.name}（新規）`;
@@ -981,6 +1088,7 @@
               ...existing,
               schedule: scheduleData,
               meds: existing && Array.isArray(existing.meds) ? existing.meds.map(m => ({ ...m, timing: [...(m.timing || [])] })) : [],
+              intakeLogs: existing && existing.intakeLogs ? JSON.parse(JSON.stringify(existing.intakeLogs)) : {},
               isNew: false
             };
             if (targetPatientName) targetPatientName.textContent = draftPatient.name;
@@ -1049,6 +1157,7 @@
           completePatientBtn.addEventListener('click', () => {
             if (!draftPatient) return;
 
+            appData = getData();
             draftPatient.updatedAt = new Date().toLocaleDateString('ja-JP');
 
             if (draftPatient.isNew) {
@@ -1058,6 +1167,8 @@
               const idx = appData.patients.findIndex(p => String(p.id) === String(draftPatient.id));
               if (idx !== -1) {
                 delete draftPatient.isNew;
+                const latestLogs = appData.patients[idx].intakeLogs || {};
+                draftPatient.intakeLogs = { ...latestLogs, ...(draftPatient.intakeLogs || {}) };
                 appData.patients[idx] = draftPatient;
               }
             }
@@ -1085,6 +1196,7 @@
           cartePatientSelect.addEventListener('change', (e) => {
             const id = e.target.value;
             if (id) {
+              appData = getData();
               appData.currentPatientId = id;
               saveData(appData);
               renderCarteScreen(id);
@@ -1095,6 +1207,7 @@
         const saveMemoBtn = document.getElementById('save-memo-btn');
         if (saveMemoBtn) {
           saveMemoBtn.addEventListener('click', () => {
+            appData = getData();
             const patient = appData.patients.find(p => String(p.id) === String(appData.currentPatientId));
             if (patient) {
               const memoEl = document.getElementById('carte-memo');
@@ -1238,7 +1351,58 @@
           });
         }
 
+        function renderIntakeLogTable(patient) {
+          const area = document.getElementById('carte-intake-log-area');
+          if (!area) return;
+
+          const logs = patient.intakeLogs || {};
+          const todayStr = getTodayDateStr();
+          const dateSet = new Set([todayStr, ...Object.keys(logs)]);
+          const sortedDates = Array.from(dateSet).sort().reverse().slice(0, 7);
+
+          const hasMedForSlot = (slot) => {
+            return (patient.meds || []).some(m => Array.isArray(m.timing) && m.timing.some(t => String(t).includes(slot)));
+          };
+
+          const formatCell = (dateStr, slot) => {
+            const st = logs[dateStr]?.[slot];
+            if (st === 'taken') return '<span class="mark-ok">⭕</span>';
+            if (st === 'missed') return '<span class="mark-ng">❌</span>';
+            if (hasMedForSlot(slot)) return '<span class="mark-ng">❌</span>';
+            return '<span class="mark-none">ー</span>';
+          };
+
+          const rowsHtml = sortedDates.map(d => {
+            const label = d === todayStr ? `${formatMonthDayLabel(d)}（今日）` : formatMonthDayLabel(d);
+            return `
+              <tr>
+                <td class="date-col">${label}</td>
+                <td>${formatCell(d, '朝')}</td>
+                <td>${formatCell(d, '昼')}</td>
+                <td>${formatCell(d, '夕')}</td>
+              </tr>
+            `;
+          }).join('');
+
+          area.innerHTML = `
+            <table class="intake-log-table">
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>朝</th>
+                  <th>昼</th>
+                  <th>夕</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          `;
+        }
+
         function renderCarteScreen(patientId) {
+          appData = getData();
           const carteSelect = document.getElementById('carte-patient-select');
           if (carteSelect) {
             carteSelect.innerHTML = appData.patients.map(p => `
@@ -1264,7 +1428,7 @@
               syncBox.style.cssText = 'margin-top:8px; padding-top:8px; border-top:1px dashed #7fb3d5;';
               syncBox.innerHTML = `
                 <div style="font-size:0.76rem; font-weight:700; color:#1f618d; margin-bottom:4px;">
-                  別デバイス用（QRコード または 連携コード）
+                  患者側スマホ連携用（QRコード または 連携コード）
                 </div>
                 <div style="display:flex; gap:4px; margin-bottom:6px;">
                   <input type="text" id="sync-code-input" readonly style="font-size:0.76rem; padding:5px 7px; margin:0; background:#fff; border:1px solid #2980b9; border-radius:6px;">
@@ -1304,6 +1468,8 @@
           if (carteDate) carteDate.textContent = `更新日: ${patient.updatedAt || '本日'}`;
           if (carteMemo) carteMemo.value = patient.memo || '';
 
+          renderIntakeLogTable(patient);
+
           const schedContainer = document.getElementById('carte-schedule-list');
           if (schedContainer) {
             schedContainer.innerHTML = (patient.schedule || []).map(s => `
@@ -1326,52 +1492,46 @@
           }
         }
 
+        // 薬QR読み取り
         const startBtn = document.getElementById('start-scan-btn');
         const stopBtn = document.getElementById('stop-scan-btn');
         const readerContainer = document.getElementById('qr-reader-container');
 
-        function loadQrLibraryAndStart() {
+        function ensureQrScript(onReady) {
           if (typeof Html5Qrcode !== 'undefined') {
-            launchCameraScanner();
+            onReady();
             return;
           }
           const script = document.createElement('script');
           script.src = 'https://unpkg.com/html5-qrcode';
-          script.onload = launchCameraScanner;
-          script.onerror = () => {
-            alert('QRカメラ機能の読み込みに失敗しました。手入力でお薬を追加してください。');
-          };
+          script.onload = onReady;
+          script.onerror = () => alert('QRカメラ機能の読み込みに失敗しました。');
           document.body.appendChild(script);
         }
 
-        function launchCameraScanner() {
-          if (!readerContainer) return;
-          readerContainer.style.display = 'block';
-          if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode('qr-reader');
-          }
-
-          html5QrCode.start(
-            { facingMode: 'environment' },
-            { fps: 10, qrbox: { width: 220, height: 220 } },
-            (decodedText) => {
-              parseMedicineQR(decodedText);
-              stopScanner();
-            },
-            () => {}
-          ).catch(err => {
-            alert('カメラの起動に失敗しました: ' + err);
-            readerContainer.style.display = 'none';
+        if (startBtn) {
+          startBtn.addEventListener('click', () => {
+            ensureQrScript(() => {
+              if (!readerContainer) return;
+              readerContainer.style.display = 'block';
+              if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
+              html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                  parseMedicineQR(decodedText);
+                  stopScanner();
+                },
+                () => {}
+              ).catch(err => {
+                alert('カメラの起動に失敗しました: ' + err);
+                readerContainer.style.display = 'none';
+              });
+            });
           });
         }
 
-        if (startBtn) {
-          startBtn.addEventListener('click', loadQrLibraryAndStart);
-        }
-
-        if (stopBtn) {
-          stopBtn.addEventListener('click', stopScanner);
-        }
+        if (stopBtn) stopBtn.addEventListener('click', stopScanner);
 
         function stopScanner() {
           if (html5QrCode && html5QrCode.isScanning) {
@@ -1382,6 +1542,62 @@
             });
           } else if (readerContainer) {
             readerContainer.style.display = 'none';
+          }
+        }
+
+        // 患者側の服薬記録QR読み取り
+        const scanLogBtn = document.getElementById('scan-patient-log-btn');
+        const stopLogScanBtn = document.getElementById('stop-log-scan-btn');
+        const logReaderContainer = document.getElementById('log-qr-reader-container');
+
+        if (scanLogBtn) {
+          scanLogBtn.addEventListener('click', () => {
+            ensureQrScript(() => {
+              if (!logReaderContainer) return;
+              logReaderContainer.style.display = 'block';
+              if (!logQrScanner) logQrScanner = new Html5Qrcode('log-qr-reader');
+              logQrScanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 210, height: 210 } },
+                (decodedText) => {
+                  stopLogScanner();
+                  try {
+                    const parsed = decodePatientLogCode(decodedText);
+                    appData = getData();
+                    const target = appData.patients.find(p => String(p.id) === String(parsed.id));
+                    if (!target) {
+                      alert(`患者ID「${parsed.id}」が見つかりません。`);
+                      return;
+                    }
+                    target.intakeLogs = { ...(target.intakeLogs || {}), ...(parsed.intakeLogs || {}) };
+                    appData.currentPatientId = target.id;
+                    saveData(appData);
+                    renderCarteScreen(target.id);
+                    alert(`✅ ${target.name} 様の飲んだ記録（⭕/❌）を反映しました！`);
+                  } catch (e) {
+                    alert('患者側の「飲んだ記録QR」を読み取ってください。');
+                  }
+                },
+                () => {}
+              ).catch(err => {
+                alert('カメラの起動に失敗しました: ' + err);
+                logReaderContainer.style.display = 'none';
+              });
+            });
+          });
+        }
+
+        if (stopLogScanBtn) stopLogScanBtn.addEventListener('click', stopLogScanner);
+
+        function stopLogScanner() {
+          if (logQrScanner && logQrScanner.isScanning) {
+            logQrScanner.stop().then(() => {
+              if (logReaderContainer) logReaderContainer.style.display = 'none';
+            }).catch(() => {
+              if (logReaderContainer) logReaderContainer.style.display = 'none';
+            });
+          } else if (logReaderContainer) {
+            logReaderContainer.style.display = 'none';
           }
         }
 
