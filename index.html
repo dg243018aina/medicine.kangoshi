@@ -194,6 +194,15 @@
       font-size: 0.92rem;
     }
 
+    .btn-danger-outline {
+      background-color: #fff5f5;
+      color: #c92a2a;
+      border: 1.5px solid #ffa8a8;
+      padding: 9px;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
     .target-patient-box {
       background: #fff3e0;
       border: 1.5px solid #ffe0b2;
@@ -232,29 +241,44 @@
       line-height: 1.4;
     }
 
+    /* QRカメラ表示を大きく鮮明にするスタイル修正 */
     #qr-reader-container,
     #log-qr-reader-container {
       display: none;
-      margin-bottom: 10px;
-      background: #000;
-      padding: 6px;
-      border-radius: 10px;
+      margin-bottom: 12px;
+      background: #111;
+      padding: 10px;
+      border-radius: 12px;
+      width: 100%;
     }
 
     #qr-reader,
     #log-qr-reader {
-      width: 100%;
+      width: 100% !important;
+      min-height: 280px;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    #qr-reader video,
+    #log-qr-reader video {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 260px;
+      object-fit: cover !important;
+      border-radius: 8px;
+      display: block !important;
     }
 
     .cancel-scan-btn {
-      margin-top: 6px;
+      margin-top: 8px;
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       background: #e74c3c;
       color: #fff;
       border: none;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
       font-weight: bold;
       cursor: pointer;
     }
@@ -500,11 +524,30 @@
       font-size: 0.85rem;
     }
 
-    /* 服薬履歴 丸バツテーブル */
+    .prescribed-date-badge {
+      display: inline-block;
+      background: #e7f5ff;
+      color: #1864ab;
+      border: 1px solid #a5d8ff;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+
+    /* 服薬履歴 丸バツテーブル（全日程スクロール表示） */
+    .intake-log-scroll {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1.5px solid #ced4da;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
     .intake-log-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 6px;
       font-size: 0.84rem;
       text-align: center;
       background: #fff;
@@ -512,20 +555,26 @@
 
     .intake-log-table th,
     .intake-log-table td {
-      border: 1.5px solid #ced4da;
+      border-bottom: 1px solid #dee2e6;
+      border-right: 1px solid #dee2e6;
       padding: 6px 4px;
     }
 
     .intake-log-table th {
+      position: sticky;
+      top: 0;
       background: #f1f3f5;
       font-weight: 900;
       color: #212529;
+      z-index: 1;
     }
 
     .intake-log-table td.date-col {
       font-weight: 900;
       color: #343a40;
       background: #f8f9fa;
+      text-align: left;
+      padding-left: 8px;
     }
 
     .mark-ok {
@@ -550,7 +599,7 @@
     <header class="app-header">
       <div class="header-title">薬剤師 管理ポータル</div>
       <div class="header-actions">
-        <button type="button" id="header-reset-btn" class="header-mini-btn header-reset-btn">🔄 修復</button>
+        <button type="button" id="header-reset-btn" class="header-mini-btn header-reset-btn">🔄 初期例復元</button>
         <button type="button" id="header-carte-btn" class="header-mini-btn">📋 診察カルテ</button>
       </div>
     </header>
@@ -568,7 +617,7 @@
 
             <label for="patient-select">または登録済みの患者（お薬の追加・変更）</label>
             <select id="patient-select">
-              <option value="1001">[ID: 1001] 眞野 宏太</option>
+              <option value="1001">[ID: 1001] 眞野 宏太（サンプル）</option>
             </select>
           </div>
 
@@ -619,13 +668,13 @@
             <h3>処方薬・服用タイミングの追加</h3>
 
             <div class="instruction-box">
-              <strong>【手順】</strong> ①薬品名・量・タイミングを入力 → ②「＋ この薬をリストに追加」 → ③下の「確定する」を押す（リスト内で朝・昼・夕の食前/食後も個別に変更できます）
+              <strong>【手順】</strong> ①薬品名・量・タイミングを入力 → ②「＋ この薬をリストに追加」 → ③下の「確定する」を押す（処方日も自動で記録されます）
             </div>
 
             <button type="button" id="start-scan-btn" class="action-btn btn-blue">📷 QRコードから読み込む</button>
             <div id="qr-reader-container">
               <div id="qr-reader"></div>
-              <button type="button" id="stop-scan-btn" class="cancel-scan-btn">キャンセル</button>
+              <button type="button" id="stop-scan-btn" class="cancel-scan-btn">カメラを閉じる</button>
             </div>
 
             <form id="add-medicine-form">
@@ -657,7 +706,7 @@
             </form>
 
             <div class="registered-medicines-list">
-              <h4>現在の処方薬リスト（各薬の食前・食後もここで調整可能）</h4>
+              <h4>現在の処方薬リスト</h4>
               <ul id="medicine-list"></ul>
             </div>
 
@@ -668,7 +717,7 @@
         </div>
       </section>
 
-      <!-- 画面3: 診察カルテ & 患者の飲んだ記録（丸バツ一覧） -->
+      <!-- 画面3: 診察カルテ & 患者の飲んだ記録（全履歴・処方日表示） -->
       <section id="screen-carte" class="screen">
         <div class="carte-container">
           <div class="carte-header-badge">🩺 診察・服薬カルテ確認</div>
@@ -690,11 +739,11 @@
               <span class="carte-sub" id="carte-date">登録日: ---</span>
             </div>
 
-            <!-- 患者の服薬チェック履歴（何月何日・朝昼夕の⭕/❌） -->
+            <!-- 患者の服薬チェック履歴（今日だけでなく今までの全日程を表示） -->
             <div class="carte-section">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                <h4 style="margin:0;">📅 飲んだ記録（⭕のんだ / ❌まだ）</h4>
-                <button type="button" id="scan-patient-log-btn" style="background:#2980b9; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">📷 記録QR読取</button>
+                <h4 style="margin:0;">📅 これまでの服用履歴（⭕のんだ / ❌まだ）</h4>
+                <button type="button" id="scan-patient-log-btn" style="background:#2980b9; color:#fff; border:none; border-radius:6px; padding:5px 9px; font-size:0.76rem; font-weight:700; cursor:pointer;">📷 記録QR読取</button>
               </div>
               <div id="log-qr-reader-container">
                 <div id="log-qr-reader"></div>
@@ -709,7 +758,7 @@
             </div>
 
             <div class="carte-section">
-              <h4>💊 処方薬・服用タイミング</h4>
+              <h4>💊 処方薬・処方日・服用タイミング</h4>
               <ul class="carte-med-list" id="carte-med-list"></ul>
             </div>
 
@@ -718,6 +767,8 @@
               <textarea id="carte-memo" rows="2" placeholder="診察時の所見や申し送り事項を入力..."></textarea>
               <button type="button" id="save-memo-btn" class="action-btn btn-blue" style="margin-top: 6px; padding: 8px;">メモを保存</button>
             </div>
+
+            <button type="button" id="delete-current-patient-btn" class="action-btn btn-danger-outline">🗑️ この患者データを削除する</button>
           </div>
 
           <button type="button" id="new-register-btn" class="action-btn btn-green">＋ 新しい患者を登録する</button>
@@ -737,62 +788,88 @@
         { label: 'お風呂', time: '17:00' }
       ];
 
-      const defaultData = {
-        currentPatientId: '1001',
-        patients: [
+      const sampleManoPatient = {
+        id: '1001',
+        name: '眞野 宏太',
+        updatedAt: '2026/11/27',
+        memo: '血圧安定。食後の飲み忘れに注意。（サンプル患者）',
+        schedule: JSON.parse(JSON.stringify(defaultSchedule)),
+        meds: [
           {
-            id: '1001',
-            name: '眞野 宏太',
-            updatedAt: '2026/11/27',
-            memo: '血圧安定。食後の飲み忘れに注意。',
-            schedule: JSON.parse(JSON.stringify(defaultSchedule)),
-            meds: [
-              { name: 'ロキソニン', dosage: '1錠', timing: ['朝（食後）', '昼（食後）', '夕（食後）'] }
-            ],
-            intakeLogs: {}
+            name: 'ロキソニン',
+            dosage: '1錠',
+            timing: ['朝（食後）', '昼（食後）', '夕（食後）'],
+            prescribedDate: '2026/11/27'
           }
-        ]
+        ],
+        intakeLogs: {
+          '2026-11-28': { '朝': 'taken', '昼': 'taken', '夕': 'missed' },
+          '2026-11-29': { '朝': 'taken', '昼': 'taken', '夕': 'taken' }
+        }
       };
+
+      function getTodaySlashStr() {
+        const d = new Date();
+        return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      }
 
       function sanitizePatient(p) {
         if (!p || typeof p !== 'object' || !p.id || !p.name) return null;
+        const fallbackDate = p.updatedAt || getTodaySlashStr();
+        const cleanMeds = Array.isArray(p.meds)
+          ? p.meds.map(m => ({
+              ...m,
+              prescribedDate: m.prescribedDate || fallbackDate
+            }))
+          : [];
+
         return {
           id: String(p.id),
           name: String(p.name),
-          updatedAt: p.updatedAt || '2026/11/27',
+          updatedAt: fallbackDate,
           memo: p.memo || '',
           schedule: Array.isArray(p.schedule) && p.schedule.length > 0
             ? p.schedule
             : JSON.parse(JSON.stringify(defaultSchedule)),
-          meds: Array.isArray(p.meds) ? p.meds : [],
+          meds: cleanMeds,
           intakeLogs: (p.intakeLogs && typeof p.intakeLogs === 'object') ? p.intakeLogs : {}
         };
       }
 
       function getData() {
+        let cleanPatients = [];
+        let currentId = '1001';
+
         try {
           const saved = localStorage.getItem(SHARED_STORAGE_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed && Array.isArray(parsed.patients)) {
-              const cleanPatients = parsed.patients.map(sanitizePatient).filter(Boolean);
-              if (cleanPatients.length > 0) {
-                const validCurrentId = cleanPatients.some(p => p.id === String(parsed.currentPatientId))
-                  ? String(parsed.currentPatientId)
-                  : cleanPatients[0].id;
-                return {
-                  currentPatientId: validCurrentId,
-                  patients: cleanPatients
-                };
+              cleanPatients = parsed.patients.map(sanitizePatient).filter(Boolean);
+              if (parsed.currentPatientId) {
+                currentId = String(parsed.currentPatientId);
               }
             }
           }
         } catch (e) {
-          console.warn('読み込みエラーのため初期データを使用します:', e);
+          console.warn('読み込みエラー:', e);
         }
-        const fresh = JSON.parse(JSON.stringify(defaultData));
-        saveData(fresh);
-        return fresh;
+
+        // サンプル患者（眞野 宏太）が消えていたら先頭に必ず復活させる
+        if (!cleanPatients.some(p => p.id === '1001')) {
+          cleanPatients.unshift(JSON.parse(JSON.stringify(sampleManoPatient)));
+        }
+
+        if (!cleanPatients.some(p => p.id === currentId)) {
+          currentId = cleanPatients[0].id;
+        }
+
+        const result = {
+          currentPatientId: currentId,
+          patients: cleanPatients
+        };
+        saveData(result);
+        return result;
       }
 
       function saveData(data) {
@@ -804,7 +881,7 @@
       }
 
       function generateNextPatientId(patients) {
-        let maxNum = 1000;
+        let maxNum = 1001;
         patients.forEach(p => {
           const num = parseInt(String(p.id), 10);
           if (!isNaN(num) && num >= 1000 && num < 10000 && num > maxNum) {
@@ -831,9 +908,19 @@
 
       function decodePatientLogCode(rawText) {
         const trimmed = String(rawText || '').trim();
-        const match = trimmed.match(/LOG:[A-Za-z0-9+/=]+/);
-        if (!match) throw new Error('Invalid log code');
-        const raw = match[0].slice(4);
+        let raw = null;
+        const match = trimmed.match(/LOG:([A-Za-z0-9+/=]+)/);
+        if (match) {
+          raw = match[1];
+        } else {
+          try {
+            const u = new URL(trimmed);
+            const p = u.searchParams.get('log');
+            if (p && p.startsWith('LOG:')) raw = p.slice(4);
+          } catch (e) {}
+        }
+        if (!raw) throw new Error('Invalid log code');
+
         const binStr = atob(raw);
         const bytes = new Uint8Array(binStr.length);
         for (let i = 0; i < binStr.length; i++) {
@@ -940,7 +1027,7 @@
       function formatMonthDayLabel(dateStr) {
         const parts = dateStr.split('-');
         if (parts.length !== 3) return dateStr;
-        return `${Number(parts[1])}月${Number(parts[2])}日`;
+        return `${Number(parts[0])}/${Number(parts[1])}/${Number(parts[2])}`;
       }
 
       let appData = getData();
@@ -999,6 +1086,7 @@
         window.addEventListener('storage', (e) => {
           if (e.key === SHARED_STORAGE_KEY) {
             appData = getData();
+            renderPatientSelect();
             if (stepCarte && stepCarte.classList.contains('active')) {
               renderCarteScreen(appData.currentPatientId);
             }
@@ -1008,15 +1096,10 @@
         const headerResetBtn = document.getElementById('header-reset-btn');
         if (headerResetBtn) {
           headerResetBtn.addEventListener('click', () => {
-            if (confirm('保存データを修復して初期状態（眞野 宏太 様）に戻しますか？')) {
-              localStorage.removeItem(SHARED_STORAGE_KEY);
-              appData = getData();
-              if (patientInput) patientInput.value = '';
-              renderPatientSelect();
-              loadCurrentSchedule();
-              showScreen(step1);
-              alert('データを修復しました。');
-            }
+            appData = getData();
+            renderPatientSelect();
+            loadCurrentSchedule();
+            alert('サンプル患者（眞野 宏太 様）と登録済み患者データを最新の状態で再読み込みしました。');
           });
         }
 
@@ -1034,6 +1117,29 @@
           editCurrentMedBtn.addEventListener('click', openEditMedForCurrentPatient);
         }
 
+        const deleteCurrentPatientBtn = document.getElementById('delete-current-patient-btn');
+        if (deleteCurrentPatientBtn) {
+          deleteCurrentPatientBtn.addEventListener('click', () => {
+            appData = getData();
+            const targetId = String(appData.currentPatientId);
+            if (targetId === '1001') {
+              alert('眞野 宏太 様（ID: 1001）はサンプル患者のため削除できません。');
+              return;
+            }
+            const target = appData.patients.find(p => String(p.id) === targetId);
+            if (!target) return;
+
+            if (confirm(`患者「${target.name} 様（ID: ${target.id}）」のデータを完全に削除しますか？`)) {
+              appData.patients = appData.patients.filter(p => String(p.id) !== targetId);
+              appData.currentPatientId = appData.patients[0].id;
+              saveData(appData);
+              renderPatientSelect();
+              renderCarteScreen(appData.currentPatientId);
+              alert(`${target.name} 様のデータを削除しました。`);
+            }
+          });
+        }
+
         if (patientInput && patientSelect) {
           patientInput.addEventListener('input', () => {
             if (patientInput.value.trim() !== '') {
@@ -1045,6 +1151,7 @@
             const selectedId = e.target.value;
             if (selectedId) {
               appData.currentPatientId = selectedId;
+              saveData(appData);
               patientInput.value = '';
               loadCurrentSchedule();
             }
@@ -1073,14 +1180,22 @@
             draftPatient = {
               id: issuedId,
               name: newName,
-              updatedAt: new Date().toLocaleDateString('ja-JP'),
+              updatedAt: getTodaySlashStr(),
               memo: '',
               schedule: scheduleData,
               meds: [],
               intakeLogs: {},
               isNew: true
             };
-            if (targetPatientName) targetPatientName.textContent = `${draftPatient.name}（新規）`;
+            // 入力した時点で即座に永続保存（途中離脱しても消えないようにする）
+            const toSave = JSON.parse(JSON.stringify(draftPatient));
+            delete toSave.isNew;
+            appData.patients.push(toSave);
+            appData.currentPatientId = issuedId;
+            saveData(appData);
+            draftPatient.isNew = false;
+
+            if (targetPatientName) targetPatientName.textContent = `${draftPatient.name}（新規登録済）`;
             if (targetPatientId) targetPatientId.textContent = issuedId;
           } else {
             const existing = appData.patients.find(p => String(p.id) === String(selectedId)) || appData.patients[0];
@@ -1144,6 +1259,7 @@
               name: name,
               dosage: dosage || '指定なし',
               timing: formattedTimings,
+              prescribedDate: getTodaySlashStr(),
               isNewlyAdded: true
             });
 
@@ -1158,19 +1274,16 @@
             if (!draftPatient) return;
 
             appData = getData();
-            draftPatient.updatedAt = new Date().toLocaleDateString('ja-JP');
+            draftPatient.updatedAt = getTodaySlashStr();
 
-            if (draftPatient.isNew) {
-              delete draftPatient.isNew;
-              appData.patients.push(draftPatient);
+            const idx = appData.patients.findIndex(p => String(p.id) === String(draftPatient.id));
+            delete draftPatient.isNew;
+            if (idx !== -1) {
+              const latestLogs = appData.patients[idx].intakeLogs || {};
+              draftPatient.intakeLogs = { ...latestLogs, ...(draftPatient.intakeLogs || {}) };
+              appData.patients[idx] = draftPatient;
             } else {
-              const idx = appData.patients.findIndex(p => String(p.id) === String(draftPatient.id));
-              if (idx !== -1) {
-                delete draftPatient.isNew;
-                const latestLogs = appData.patients[idx].intakeLogs || {};
-                draftPatient.intakeLogs = { ...latestLogs, ...(draftPatient.intakeLogs || {}) };
-                appData.patients[idx] = draftPatient;
-              }
+              appData.patients.push(draftPatient);
             }
 
             appData.currentPatientId = draftPatient.id;
@@ -1187,6 +1300,7 @@
         const backToStep1Btn = document.getElementById('back-to-step1-btn');
         if (backToStep1Btn) {
           backToStep1Btn.addEventListener('click', () => {
+            renderPatientSelect();
             showScreen(step1);
           });
         }
@@ -1230,11 +1344,14 @@
         function renderPatientSelect() {
           if (!patientSelect) return;
           patientSelect.innerHTML = '<option value="">-- 患者を選択してください --</option>' +
-            appData.patients.map(p => `
-              <option value="${p.id}" ${String(p.id) === String(appData.currentPatientId) ? 'selected' : ''}>
-                [ID: ${p.id}] ${p.name}
-              </option>
-            `).join('');
+            appData.patients.map(p => {
+              const sampleTag = String(p.id) === '1001' ? '（例）' : '';
+              return `
+                <option value="${p.id}" ${String(p.id) === String(appData.currentPatientId) ? 'selected' : ''}>
+                  [ID: ${p.id}] ${p.name}${sampleTag}
+                </option>
+              `;
+            }).join('');
         }
 
         function loadCurrentSchedule() {
@@ -1266,6 +1383,7 @@
             const li = document.createElement('li');
             li.className = 'med-edit-card';
 
+            const pDate = med.prescribedDate || getTodaySlashStr();
             const newBadge = med.isNewlyAdded
               ? '<span style="background:#ff922b;color:#fff;font-size:0.7rem;padding:1px 6px;border-radius:4px;margin-right:5px;">追加</span>'
               : '';
@@ -1294,7 +1412,10 @@
 
             li.innerHTML = `
               <div class="med-edit-header">
-                <span class="med-edit-title">${newBadge}<strong>${med.name}</strong>（${med.dosage}）</span>
+                <div>
+                  <div class="med-edit-title">${newBadge}<strong>${med.name}</strong>（${med.dosage}）</div>
+                  <div class="prescribed-date-badge">処方日: ${pDate}</div>
+                </div>
                 <button type="button" class="del-med-btn">削除</button>
               </div>
               <div class="med-meal-slots">
@@ -1358,7 +1479,8 @@
           const logs = patient.intakeLogs || {};
           const todayStr = getTodayDateStr();
           const dateSet = new Set([todayStr, ...Object.keys(logs)]);
-          const sortedDates = Array.from(dateSet).sort().reverse().slice(0, 7);
+          // 過去から今日までの全日程を新しい順に表示
+          const sortedDates = Array.from(dateSet).sort().reverse();
 
           const hasMedForSlot = (slot) => {
             return (patient.meds || []).some(m => Array.isArray(m.timing) && m.timing.some(t => String(t).includes(slot)));
@@ -1373,7 +1495,7 @@
           };
 
           const rowsHtml = sortedDates.map(d => {
-            const label = d === todayStr ? `${formatMonthDayLabel(d)}（今日）` : formatMonthDayLabel(d);
+            const label = d === todayStr ? `${formatMonthDayLabel(d)} (今日)` : formatMonthDayLabel(d);
             return `
               <tr>
                 <td class="date-col">${label}</td>
@@ -1385,19 +1507,21 @@
           }).join('');
 
           area.innerHTML = `
-            <table class="intake-log-table">
-              <thead>
-                <tr>
-                  <th>日付</th>
-                  <th>朝</th>
-                  <th>昼</th>
-                  <th>夕</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
+            <div class="intake-log-scroll">
+              <table class="intake-log-table">
+                <thead>
+                  <tr>
+                    <th style="text-align:left; padding-left:8px;">日付（全履歴）</th>
+                    <th>朝</th>
+                    <th>昼</th>
+                    <th>夕</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
           `;
         }
 
@@ -1405,15 +1529,23 @@
           appData = getData();
           const carteSelect = document.getElementById('carte-patient-select');
           if (carteSelect) {
-            carteSelect.innerHTML = appData.patients.map(p => `
-              <option value="${p.id}" ${String(p.id) === String(patientId) ? 'selected' : ''}>
-                [ID: ${p.id}] ${p.name} 様
-              </option>
-            `).join('');
+            carteSelect.innerHTML = appData.patients.map(p => {
+              const sampleTag = String(p.id) === '1001' ? '（例）' : '';
+              return `
+                <option value="${p.id}" ${String(p.id) === String(patientId) ? 'selected' : ''}>
+                  [ID: ${p.id}] ${p.name} 様${sampleTag}
+                </option>
+              `;
+            }).join('');
           }
 
           const patient = appData.patients.find(p => String(p.id) === String(patientId)) || appData.patients[0];
           if (!patient) return;
+
+          const delBtn = document.getElementById('delete-current-patient-btn');
+          if (delBtn) {
+            delBtn.style.display = String(patient.id) === '1001' ? 'none' : 'block';
+          }
 
           const issuedIdEl = document.getElementById('carte-issued-id');
           if (issuedIdEl) issuedIdEl.textContent = patient.id;
@@ -1435,7 +1567,7 @@
                   <button type="button" id="copy-sync-code-btn" style="background:#2980b9; color:#fff; border:none; border-radius:6px; padding:5px 11px; font-size:0.78rem; font-weight:700; white-space:nowrap; cursor:pointer;">コピー</button>
                 </div>
                 <div id="sync-qr-wrap" style="text-align:center;">
-                  <img id="sync-qr-img" alt="患者連携QR" style="width:130px; height:130px; border:2px solid #fff; border-radius:8px; background:#fff;">
+                  <img id="sync-qr-img" alt="患者連携QR" style="width:155px; height:155px; border:2px solid #fff; border-radius:8px; background:#fff;">
                 </div>
               `;
               banner.appendChild(syncBox);
@@ -1450,14 +1582,10 @@
             const syncInput = document.getElementById('sync-code-input');
             if (syncInput) syncInput.value = syncCode;
 
-            let qrTarget = syncCode;
-            if (location.protocol.startsWith('http') && location.href.includes('medicine.kangoshi')) {
-              const baseOrigin = location.href.split('/medicine.kangoshi')[0];
-              qrTarget = `${baseOrigin}/medicine-app/?sync=${encodeURIComponent(syncCode)}`;
-            }
+            // 別デバイスでも確実に読み込めるよう純粋なMED:コードをQR化
             const qrImg = document.getElementById('sync-qr-img');
             if (qrImg) {
-              qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrTarget)}`;
+              qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(syncCode)}`;
             }
           }
 
@@ -1465,7 +1593,7 @@
           const carteDate = document.getElementById('carte-date');
           const carteMemo = document.getElementById('carte-memo');
           if (carteName) carteName.textContent = patient.name;
-          if (carteDate) carteDate.textContent = `更新日: ${patient.updatedAt || '本日'}`;
+          if (carteDate) carteDate.textContent = `更新日: ${patient.updatedAt || getTodaySlashStr()}`;
           if (carteMemo) carteMemo.value = patient.memo || '';
 
           renderIntakeLogTable(patient);
@@ -1482,17 +1610,23 @@
             if (!patient.meds || patient.meds.length === 0) {
               medContainer.innerHTML = '<li style="background:#f9f9f9; border-color:#ccc;">登録されたお薬はありません</li>';
             } else {
-              medContainer.innerHTML = patient.meds.map(m => `
-                <li>
-                  <strong>${m.name}</strong>（${m.dosage}）<br>
-                  <span style="color:#27ae60; font-weight:bold;">服用: ${(m.timing || []).join('・') || '指定なし'}</span>
-                </li>
-              `).join('');
+              medContainer.innerHTML = patient.meds.map(m => {
+                const pDate = m.prescribedDate || patient.updatedAt || '記録なし';
+                return `
+                  <li>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+                      <strong>${m.name}（${m.dosage}）</strong>
+                      <span class="prescribed-date-badge">処方日: ${pDate}</span>
+                    </div>
+                    <div style="color:#27ae60; font-weight:bold; margin-top:3px;">服用: ${(m.timing || []).join('・') || '指定なし'}</div>
+                  </li>
+                `;
+              }).join('');
             }
           }
         }
 
-        // 薬QR読み取り
+        // 薬QR読み取り（大きいカメラ表示対応）
         const startBtn = document.getElementById('start-scan-btn');
         const stopBtn = document.getElementById('stop-scan-btn');
         const readerContainer = document.getElementById('qr-reader-container');
@@ -1514,10 +1648,10 @@
             ensureQrScript(() => {
               if (!readerContainer) return;
               readerContainer.style.display = 'block';
-              if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
+              html5QrCode = new Html5Qrcode('qr-reader');
               html5QrCode.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
+                { fps: 10 },
                 (decodedText) => {
                   parseMedicineQR(decodedText);
                   stopScanner();
@@ -1534,18 +1668,21 @@
         if (stopBtn) stopBtn.addEventListener('click', stopScanner);
 
         function stopScanner() {
-          if (html5QrCode && html5QrCode.isScanning) {
-            html5QrCode.stop().then(() => {
-              if (readerContainer) readerContainer.style.display = 'none';
-            }).catch(() => {
-              if (readerContainer) readerContainer.style.display = 'none';
-            });
-          } else if (readerContainer) {
-            readerContainer.style.display = 'none';
+          if (html5QrCode) {
+            const ref = html5QrCode;
+            html5QrCode = null;
+            try {
+              if (ref.isScanning) {
+                ref.stop().then(() => ref.clear()).catch(() => {});
+              } else {
+                ref.clear();
+              }
+            } catch (e) {}
           }
+          if (readerContainer) readerContainer.style.display = 'none';
         }
 
-        // 患者側の服薬記録QR読み取り
+        // 患者側の服薬記録QR読み取り（大きいカメラ表示対応）
         const scanLogBtn = document.getElementById('scan-patient-log-btn');
         const stopLogScanBtn = document.getElementById('stop-log-scan-btn');
         const logReaderContainer = document.getElementById('log-qr-reader-container');
@@ -1555,27 +1692,36 @@
             ensureQrScript(() => {
               if (!logReaderContainer) return;
               logReaderContainer.style.display = 'block';
-              if (!logQrScanner) logQrScanner = new Html5Qrcode('log-qr-reader');
+              logQrScanner = new Html5Qrcode('log-qr-reader');
               logQrScanner.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 210, height: 210 } },
+                { fps: 10 },
                 (decodedText) => {
                   stopLogScanner();
                   try {
                     const parsed = decodePatientLogCode(decodedText);
                     appData = getData();
-                    const target = appData.patients.find(p => String(p.id) === String(parsed.id));
+                    let target = appData.patients.find(p => String(p.id) === String(parsed.id));
+                    // 別デバイスで新規登録された患者のQRだった場合でも自動作成して保存
                     if (!target) {
-                      alert(`患者ID「${parsed.id}」が見つかりません。`);
-                      return;
+                      target = sanitizePatient({
+                        id: parsed.id,
+                        name: parsed.name || `患者 ${parsed.id}`,
+                        updatedAt: getTodaySlashStr(),
+                        schedule: JSON.parse(JSON.stringify(defaultSchedule)),
+                        meds: [],
+                        intakeLogs: {}
+                      });
+                      appData.patients.push(target);
                     }
                     target.intakeLogs = { ...(target.intakeLogs || {}), ...(parsed.intakeLogs || {}) };
                     appData.currentPatientId = target.id;
                     saveData(appData);
+                    renderPatientSelect();
                     renderCarteScreen(target.id);
-                    alert(`✅ ${target.name} 様の飲んだ記録（⭕/❌）を反映しました！`);
+                    alert(`✅ ${target.name} 様の飲んだ記録（⭕/❌）をすべて反映しました！`);
                   } catch (e) {
-                    alert('患者側の「飲んだ記録QR」を読み取ってください。');
+                    alert('患者側の「飲んだ記録QR」を映してください。');
                   }
                 },
                 () => {}
@@ -1590,15 +1736,18 @@
         if (stopLogScanBtn) stopLogScanBtn.addEventListener('click', stopLogScanner);
 
         function stopLogScanner() {
-          if (logQrScanner && logQrScanner.isScanning) {
-            logQrScanner.stop().then(() => {
-              if (logReaderContainer) logReaderContainer.style.display = 'none';
-            }).catch(() => {
-              if (logReaderContainer) logReaderContainer.style.display = 'none';
-            });
-          } else if (logReaderContainer) {
-            logReaderContainer.style.display = 'none';
+          if (logQrScanner) {
+            const ref = logQrScanner;
+            logQrScanner = null;
+            try {
+              if (ref.isScanning) {
+                ref.stop().then(() => ref.clear()).catch(() => {});
+              } else {
+                ref.clear();
+              }
+            } catch (e) {}
           }
+          if (logReaderContainer) logReaderContainer.style.display = 'none';
         }
 
         function cleanProductName(text) {
