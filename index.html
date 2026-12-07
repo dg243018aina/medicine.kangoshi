@@ -5,576 +5,76 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>薬剤師・看護師 管理ポータル</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
-      user-select: none;
-    }
-
-    body {
-      background-color: #2c3e50;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 15px;
-    }
-
-    .phone-frame {
-      width: 100%;
-      max-width: 440px;
-      height: auto;
-      max-height: 92vh;
-      background-color: #ffffff;
-      border-radius: 32px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border: 6px solid #1a252f;
-      position: relative;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif; user-select: none; }
+    body { background-color: #2c3e50; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; }
+    .phone-frame { width: 100%; max-width: 440px; height: auto; max-height: 92vh; background-color: #ffffff; border-radius: 32px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; overflow: hidden; border: 6px solid #1a252f; position: relative; }
     @media (max-width: 500px) {
-      body {
-        padding: 0;
-        background-color: #fcfcfc;
-        align-items: stretch;
-      }
-      .phone-frame {
-        max-width: 100%;
-        max-height: none;
-        min-height: 100dvh;
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
-      }
-    }
-
-    .app-header {
-      background-color: #fffaf0;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1.5px solid #ffe0b2;
-      flex-shrink: 0;
-    }
-
-    .header-title {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #e67e22;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .header-mini-btn {
-      background: #34495e;
-      color: #fff;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .header-reset-btn {
-      background: #7f8c8d;
-    }
-
-    .app-content {
-      flex: 1;
-      overflow-y: auto;
-      background-color: #fcfcfc;
-    }
-
-    .screen {
-      display: none;
-      padding: 16px;
-    }
-
-    .screen.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .pharmacist-container h3,
-    .carte-container h3 {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #333;
-      margin-bottom: 8px;
-    }
-
-    .pharmacist-container h4,
-    .carte-container h4 {
-      font-size: 0.86rem;
-      font-weight: 900;
-      color: #333;
-      margin-bottom: 5px;
-    }
-
-    label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #444;
-      margin-top: 8px;
-      margin-bottom: 3px;
-      display: block;
-    }
-
-    input[type="text"],
-    input[type="time"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1.5px solid #ccc;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      margin-bottom: 6px;
-      background-color: #fff;
-      color: #333;
-      user-select: text;
-    }
-
-    .time-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 12px;
-    }
-
-    .divider {
-      margin: 12px 0;
-      border: 0;
-      height: 1px;
-      background: #ddd;
-    }
-
-    .action-btn {
-      width: 100%;
-      padding: 12px;
-      background: #2ecc71;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.96rem;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .action-btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-orange {
-      background-color: #e67e22;
-      margin-top: 14px;
-    }
-
-    .btn-blue {
-      background-color: #2980b9;
-      padding: 9px;
-      font-size: 0.88rem;
-      margin-top: 0;
-      margin-bottom: 8px;
-    }
-
-    .btn-green {
-      background-color: #27ae60;
-      padding: 10px;
-      font-size: 0.92rem;
-    }
-
-    .btn-danger-outline {
-      background-color: #fff5f5;
-      color: #c92a2a;
-      border: 1.5px solid #ffa8a8;
-      padding: 9px;
-      font-size: 0.84rem;
-      margin-top: 8px;
-    }
-
-    .target-patient-box {
-      background: #fff3e0;
-      border: 1.5px solid #ffe0b2;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      color: #333;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .target-patient-box span {
-      font-weight: 900;
-      color: #e67e22;
-    }
-
-    .target-id-line {
-      background: #fff;
-      border: 1px solid #f39c12;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      color: #d35400;
-    }
-
-    .instruction-box {
-      background: #f8f9fa;
-      border-left: 4px solid #27ae60;
-      padding: 7px 10px;
-      margin-bottom: 10px;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      color: #555;
-      line-height: 1.4;
-    }
-
-    #qr-reader-container,
-    #log-qr-reader-container {
-      display: none;
-      margin-bottom: 12px;
-      background: #111;
-      padding: 10px;
-      border-radius: 12px;
-      width: 100%;
-    }
-
-    #qr-reader,
-    #log-qr-reader {
-      width: 100% !important;
-      min-height: 280px;
-      overflow: hidden;
-      border-radius: 8px;
-    }
-
-    #qr-reader video,
-    #log-qr-reader video {
-      width: 100% !important;
-      height: auto !important;
-      min-height: 260px;
-      object-fit: cover !important;
-      border-radius: 8px;
-      display: block !important;
-    }
-
-    .cancel-scan-btn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 10px;
-      background: #e74c3c;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .checkbox-group,
-    .radio-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
-      padding: 8px 10px;
-      background: #fff;
-      border: 1.5px solid #ccc;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
-
-    .radio-group {
-      background: #f4f9ff;
-      border-color: #a5d8ff;
-    }
-
-    .checkbox-group label,
-    .radio-group label {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.86rem;
-      margin: 0;
-      cursor: pointer;
-    }
-
-    .registered-medicines-list {
-      margin-top: 12px;
-    }
-
-    #medicine-list {
-      list-style: none;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-
-    .med-edit-card {
-      background: #fff;
-      border: 1.5px solid #dfe6e9;
-      border-left: 4px solid #27ae60;
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
-    }
-
-    .med-edit-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      padding-bottom: 5px;
-      border-bottom: 1px dashed #e9ecef;
-    }
-
-    .med-edit-title {
-      font-size: 0.9rem;
-      color: #2d3436;
-    }
-
-    .med-meal-slots {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .meal-slot-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f8f9fa;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
-    .meal-slot-check {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 0;
-      font-size: 0.84rem;
-      font-weight: 900;
-      color: #333;
-      cursor: pointer;
-    }
-
-    .meal-slot-select {
-      width: auto !important;
-      min-width: 105px;
-      padding: 4px 6px !important;
-      margin: 0 !important;
-      font-size: 0.82rem !important;
-      font-weight: 700;
-      border: 1.5px solid #74c0fc !important;
-      border-radius: 6px !important;
-      background: #fff;
-      color: #1864ab;
-    }
-
-    .meal-slot-select:disabled {
-      opacity: 0.4;
-      border-color: #ced4da !important;
-      color: #868e96;
-    }
-
-    .extra-timing-row {
-      display: flex;
-      gap: 14px;
-      padding: 2px 4px 0;
-    }
-
-    .extra-timing-row label {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      margin: 0;
-      font-size: 0.82rem;
-      color: #495057;
-      cursor: pointer;
-    }
-
-    .del-med-btn {
-      background: #ffe3e3;
-      color: #e03131;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .back-step-btn {
-      margin-top: 8px;
-      width: 100%;
-      padding: 9px;
-      background: #7f8c8d;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .carte-header-badge {
-      background: #2c3e50;
-      color: #fff;
-      text-align: center;
-      padding: 7px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .issued-id-banner {
-      background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%);
-      border: 2px solid #2980b9;
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .issued-id-label {
-      font-size: 0.82rem;
-      font-weight: 900;
-      color: #1f618d;
-    }
-
-    .issued-id-number {
-      font-size: 2rem;
-      font-weight: 900;
-      color: #154360;
-      letter-spacing: 0.12em;
-      margin: 2px 0;
-      user-select: text;
-    }
-
-    .issued-id-note {
-      font-size: 0.75rem;
-      color: #2c3e50;
-    }
-
-    .carte-card {
-      background: #fff;
-      border: 2px solid #dfe6e9;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-      margin-bottom: 10px;
-    }
-
-    .carte-patient-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #2d3436;
-      border-bottom: 2px solid #e67e22;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .carte-sub {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: #7f8c8d;
-    }
-
-    .carte-section {
-      margin-bottom: 12px;
-    }
-
-    .carte-schedule-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 8px;
-      background: #f8f9fa;
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-
-    .carte-med-list {
-      list-style: none;
-    }
-
-    .carte-med-list li {
-      background: #eef7f2;
-      border-left: 3px solid #27ae60;
-      padding: 7px 9px;
-      margin-bottom: 5px;
-      border-radius: 4px;
-      font-size: 0.85rem;
-    }
-
-    .prescribed-date-badge {
-      display: inline-block;
-      background: #e7f5ff;
-      color: #1864ab;
-      border: 1px solid #a5d8ff;
-      font-size: 0.74rem;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 4px;
-      margin-top: 3px;
-    }
-
-    .intake-log-scroll {
-      max-height: 220px;
-      overflow-y: auto;
-      border: 1.5px solid #ced4da;
-      border-radius: 8px;
-      margin-top: 6px;
-    }
-
-    .intake-log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      text-align: center;
-      background: #fff;
-    }
-
-    .intake-log-table th,
-    .intake-log-table td {
-      border-bottom: 1px solid #dee2e6;
-      border-right: 1px solid #dee2e6;
-      padding: 6px 4px;
-    }
-
-    .intake-log-table th {
-      position: sticky;
-      top: 0;
-      background: #f1f3f5;
-      font-weight: 900;
-      color: #212529;
-      z-index: 1;
-    }
-
-    .intake-log-table td.date-col {
-      font-weight: 900;
-      color: #343a40;
-      background: #f8f9fa;
-      text-align: left;
-      padding-left: 8px;
-    }
-
+      body { padding: 0; background-color: #fcfcfc; align-items: stretch; }
+      .phone-frame { max-width: 100%; max-height: none; min-height: 100dvh; border: none; border-radius: 0; box-shadow: none; }
+    }
+    .app-header { background-color: #fffaf0; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #ffe0b2; flex-shrink: 0; }
+    .header-title { font-size: 1.05rem; font-weight: 900; color: #e67e22; }
+    .header-actions { display: flex; gap: 6px; }
+    .header-mini-btn { background: #34495e; color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .header-reset-btn { background: #7f8c8d; }
+    .app-content { flex: 1; overflow-y: auto; background-color: #fcfcfc; }
+    .screen { display: none; padding: 16px; }
+    .screen.active { display: flex; flex-direction: column; }
+    .pharmacist-container h3, .carte-container h3 { font-size: 1rem; font-weight: 900; color: #333; margin-bottom: 8px; }
+    .pharmacist-container h4, .carte-container h4 { font-size: 0.86rem; font-weight: 900; color: #333; margin-bottom: 5px; }
+    label { font-size: 0.84rem; font-weight: 700; color: #444; margin-top: 8px; margin-bottom: 3px; display: block; }
+    input[type="text"], input[type="time"], select, textarea { width: 100%; padding: 9px 10px; border: 1.5px solid #ccc; border-radius: 8px; font-size: 0.92rem; margin-bottom: 6px; background-color: #fff; color: #333; user-select: text; }
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .divider { margin: 12px 0; border: 0; height: 1px; background: #ddd; }
+    .action-btn { width: 100%; padding: 12px; background: #2ecc71; color: #fff; border: none; border-radius: 10px; font-size: 0.96rem; font-weight: 900; cursor: pointer; margin-top: 10px; }
+    .action-btn:active { transform: scale(0.98); }
+    .btn-orange { background-color: #e67e22; margin-top: 14px; }
+    .btn-blue { background-color: #2980b9; padding: 9px; font-size: 0.88rem; margin-top: 0; margin-bottom: 8px; }
+    .btn-green { background-color: #27ae60; padding: 10px; font-size: 0.92rem; }
+    .btn-danger-outline { background-color: #fff5f5; color: #c92a2a; border: 1.5px solid #ffa8a8; padding: 9px; font-size: 0.84rem; margin-top: 8px; }
+    .target-patient-box { background: #fff3e0; border: 1.5px solid #ffe0b2; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.9rem; color: #333; display: flex; justify-content: space-between; align-items: center; }
+    .target-patient-box span { font-weight: 900; color: #e67e22; }
+    .target-id-line { background: #fff; border: 1px solid #f39c12; padding: 2px 8px; border-radius: 6px; font-size: 0.84rem; color: #d35400; }
+    .instruction-box { background: #f8f9fa; border-left: 4px solid #27ae60; padding: 7px 10px; margin-bottom: 10px; border-radius: 4px; font-size: 0.78rem; color: #555; line-height: 1.4; }
+    #qr-reader-container, #log-qr-reader-container { display: none; margin-bottom: 12px; background: #111; padding: 10px; border-radius: 12px; width: 100%; }
+    #qr-reader, #log-qr-reader { width: 100% !important; min-height: 280px; overflow: hidden; border-radius: 8px; }
+    #qr-reader video, #log-qr-reader video { width: 100% !important; height: auto !important; min-height: 260px; object-fit: cover !important; border-radius: 8px; display: block !important; }
+    .cancel-scan-btn { margin-top: 8px; width: 100%; padding: 10px; background: #e74c3c; color: #fff; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: bold; cursor: pointer; }
+    .checkbox-group, .radio-group { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px; background: #fff; border: 1.5px solid #ccc; border-radius: 8px; margin-bottom: 8px; }
+    .radio-group { background: #f4f9ff; border-color: #a5d8ff; }
+    .checkbox-group label, .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 0.86rem; margin: 0; cursor: pointer; }
+    .registered-medicines-list { margin-top: 12px; }
+    #medicine-list { list-style: none; max-height: 260px; overflow-y: auto; }
+    .med-edit-card { background: #fff; border: 1.5px solid #dfe6e9; border-left: 4px solid #27ae60; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; font-size: 0.84rem; }
+    .med-edit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px dashed #e9ecef; }
+    .med-edit-title { font-size: 0.9rem; color: #2d3436; }
+    .med-meal-slots { display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; }
+    .meal-slot-row { display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; padding: 4px 8px; border-radius: 6px; }
+    .meal-slot-check { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.84rem; font-weight: 900; color: #333; cursor: pointer; }
+    .meal-slot-select { width: auto !important; min-width: 105px; padding: 4px 6px !important; margin: 0 !important; font-size: 0.82rem !important; font-weight: 700; border: 1.5px solid #74c0fc !important; border-radius: 6px !important; background: #fff; color: #1864ab; }
+    .meal-slot-select:disabled { opacity: 0.4; border-color: #ced4da !important; color: #868e96; }
+    .extra-timing-row { display: flex; gap: 14px; padding: 2px 4px 0; }
+    .extra-timing-row label { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 0.82rem; color: #495057; cursor: pointer; }
+    .del-med-btn { background: #ffe3e3; color: #e03131; border: none; border-radius: 6px; padding: 4px 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .back-step-btn { margin-top: 8px; width: 100%; padding: 9px; background: #7f8c8d; color: #fff; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .carte-header-badge { background: #2c3e50; color: #fff; text-align: center; padding: 7px; border-radius: 8px; font-size: 0.9rem; font-weight: 900; margin-bottom: 8px; }
+    .issued-id-banner { background: linear-gradient(135deg, #ebf5fb 0%, #d6eaf8 100%); border: 2px solid #2980b9; border-radius: 12px; padding: 10px; margin-top: 8px; text-align: center; }
+    .issued-id-label { font-size: 0.82rem; font-weight: 900; color: #1f618d; }
+    .issued-id-number { font-size: 2rem; font-weight: 900; color: #154360; letter-spacing: 0.12em; margin: 2px 0; user-select: text; }
+    .issued-id-note { font-size: 0.75rem; color: #2c3e50; }
+    .carte-card { background: #fff; border: 2px solid #dfe6e9; border-radius: 12px; padding: 12px; margin-top: 8px; margin-bottom: 10px; }
+    .carte-patient-title { font-size: 1.15rem; font-weight: 900; color: #2d3436; border-bottom: 2px solid #e67e22; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+    .carte-sub { font-size: 0.75rem; font-weight: 500; color: #7f8c8d; }
+    .carte-section { margin-bottom: 12px; }
+    .carte-schedule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; background: #f8f9fa; padding: 8px; border-radius: 8px; font-size: 0.85rem; }
+    .carte-med-list { list-style: none; }
+    .carte-med-list li { background: #eef7f2; border-left: 3px solid #27ae60; padding: 7px 9px; margin-bottom: 5px; border-radius: 4px; font-size: 0.85rem; }
+    .prescribed-date-badge { display: inline-block; background: #e7f5ff; color: #1864ab; border: 1px solid #a5d8ff; font-size: 0.74rem; font-weight: 900; padding: 1px 6px; border-radius: 4px; margin-top: 3px; }
+    .intake-log-scroll { max-height: 220px; overflow-y: auto; border: 1.5px solid #ced4da; border-radius: 8px; margin-top: 6px; }
+    .intake-log-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: center; background: #fff; }
+    .intake-log-table th, .intake-log-table td { border-bottom: 1px solid #dee2e6; border-right: 1px solid #dee2e6; padding: 6px 4px; }
+    .intake-log-table th { position: sticky; top: 0; background: #f1f3f5; font-weight: 900; color: #212529; z-index: 1; }
+    .intake-log-table td.date-col { font-weight: 900; color: #343a40; background: #f8f9fa; text-align: left; padding-left: 8px; }
     .mark-ok { font-size: 1.15rem; font-weight: 900; }
     .mark-ng { font-size: 1.1rem; font-weight: 900; }
     .mark-none { color: #adb5bd; font-weight: 700; }
@@ -592,13 +92,10 @@
     </header>
 
     <main class="app-content">
-      <!-- 画面1: 患者選択 & 生活時間設定 -->
       <section id="screen-step1" class="screen active">
         <div class="pharmacist-container">
-          
           <div class="patient-section">
             <h3>1. 患者の入力・選択</h3>
-            
             <label for="patient-name-input">新規患者名（新しく登録してIDを発行する場合）</label>
             <input type="text" id="patient-name-input" placeholder="例: 山田 太郎">
 
@@ -634,18 +131,14 @@
                   <input type="time" id="sched-bath" value="17:00">
                 </div>
               </div>
-
               <button type="submit" id="next-step-btn" class="action-btn btn-orange">次へ（お薬の追加・確認） ➔</button>
             </form>
           </div>
-
         </div>
       </section>
 
-      <!-- 画面2: 服薬情報・QR読み取り -->
       <section id="screen-step2" class="screen">
         <div class="pharmacist-container">
-          
           <div class="target-patient-box">
             <div><strong>対象患者: </strong><span id="target-patient-name">未指定</span></div>
             <div class="target-id-line">ID: <strong id="target-patient-id">----</strong></div>
@@ -653,9 +146,8 @@
 
           <div class="edit-medicine-section">
             <h3>処方薬・服用タイミングの追加</h3>
-
             <div class="instruction-box">
-              <strong>【手順】</strong> ①薬品名・量・タイミングを入力 → ②「＋ この薬をリストに追加」 → ③下の「確定する」を押す（処方日も自動で記録されます）
+              <strong>【手順】</strong> ①薬品名・量・タイミングを入力 → ②「＋ この薬をリストに追加」 → ③下の「確定する」を押す
             </div>
 
             <button type="button" id="start-scan-btn" class="action-btn btn-blue">📷 QRコードから読み込む</button>
@@ -700,11 +192,9 @@
             <button type="button" id="complete-patient-btn" class="action-btn btn-orange" style="margin-top: 12px;">✅ 患者データを確定する</button>
             <button type="button" id="back-to-step1-btn" class="back-step-btn">⬅ 患者・生活時間設定に戻る</button>
           </div>
-
         </div>
       </section>
 
-      <!-- 画面3: 診察カルテ & 患者の飲んだ記録 -->
       <section id="screen-carte" class="screen">
         <div class="carte-container">
           <div class="carte-header-badge">🩺 診察・服薬カルテ確認</div>
@@ -804,10 +294,7 @@
         if (!p || typeof p !== 'object' || !p.id || !p.name) return null;
         const fallbackDate = p.updatedAt || getTodaySlashStr();
         const cleanMeds = Array.isArray(p.meds)
-          ? p.meds.map(m => ({
-              ...m,
-              prescribedDate: m.prescribedDate || fallbackDate
-            }))
+          ? p.meds.map(m => ({ ...m, prescribedDate: m.prescribedDate || fallbackDate }))
           : [];
 
         return {
@@ -815,9 +302,7 @@
           name: String(p.name).trim(),
           updatedAt: fallbackDate,
           memo: p.memo || '',
-          schedule: Array.isArray(p.schedule) && p.schedule.length > 0
-            ? p.schedule
-            : JSON.parse(JSON.stringify(defaultSchedule)),
+          schedule: Array.isArray(p.schedule) && p.schedule.length > 0 ? p.schedule : JSON.parse(JSON.stringify(defaultSchedule)),
           meds: cleanMeds,
           intakeLogs: (p.intakeLogs && typeof p.intakeLogs === 'object') ? p.intakeLogs : {}
         };
@@ -834,9 +319,7 @@
               patients: parsed.patients.map(sanitizePatient).filter(Boolean)
             };
           }
-        } catch (e) {
-          console.warn('読み込みエラー:', key, e);
-        }
+        } catch (e) {}
         return null;
       }
 
@@ -848,26 +331,19 @@
         mergedMap.set('1001', JSON.parse(JSON.stringify(sampleManoPatient)));
 
         if (backup && Array.isArray(backup.patients)) {
-          backup.patients.forEach(p => {
-            mergedMap.set(String(p.id), p);
-          });
+          backup.patients.forEach(p => mergedMap.set(String(p.id), p));
         }
         if (primary && Array.isArray(primary.patients)) {
-          primary.patients.forEach(p => {
-            mergedMap.set(String(p.id), p);
-          });
+          primary.patients.forEach(p => mergedMap.set(String(p.id), p));
         }
 
         const cleanPatients = Array.from(mergedMap.values());
         let currentId = (primary && primary.currentPatientId) || (backup && backup.currentPatientId) || '1001';
-        if (!cleanPatients.some(p => p.id === currentId)) {
+        if (!cleanPatients.some(p => String(p.id) === String(currentId))) {
           currentId = cleanPatients[0].id;
         }
 
-        const result = {
-          currentPatientId: currentId,
-          patients: cleanPatients
-        };
+        const result = { currentPatientId: currentId, patients: cleanPatients };
         saveData(result);
         return result;
       }
@@ -877,9 +353,7 @@
           const jsonStr = JSON.stringify(data);
           localStorage.setItem(SHARED_STORAGE_KEY, jsonStr);
           localStorage.setItem(BACKUP_STORAGE_KEY, jsonStr);
-        } catch (e) {
-          console.warn('保存エラー:', e);
-        }
+        } catch (e) {}
       }
 
       function upsertPatientAndSave(patientObj) {
@@ -903,9 +377,7 @@
         let maxNum = 1001;
         patients.forEach(p => {
           const num = parseInt(String(p.id), 10);
-          if (!isNaN(num) && num >= 1000 && num < 10000 && num > maxNum) {
-            maxNum = num;
-          }
+          if (!isNaN(num) && num >= 1000 && num < 10000 && num > maxNum) maxNum = num;
         });
         return String(maxNum + 1);
       }
@@ -942,11 +414,8 @@
 
         const binStr = atob(raw);
         const bytes = new Uint8Array(binStr.length);
-        for (let i = 0; i < binStr.length; i++) {
-          bytes[i] = binStr.charCodeAt(i);
-        }
-        const jsonStr = new TextDecoder().decode(bytes);
-        return JSON.parse(jsonStr);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
       }
 
       function copyTextSafely(text) {
@@ -990,39 +459,23 @@
           '就寝前': false,
           '頓服': false
         };
-
         if (!Array.isArray(timingArr)) return state;
-
         let globalMeal = '';
         timingArr.forEach(item => {
           const str = String(item);
           const mod = extractMealModifier(str);
-          if (str.includes('朝')) {
-            state['朝'].active = true;
-            if (mod) state['朝'].meal = mod;
-          } else if (str.includes('昼')) {
-            state['昼'].active = true;
-            if (mod) state['昼'].meal = mod;
-          } else if (str.includes('夕')) {
-            state['夕'].active = true;
-            if (mod) state['夕'].meal = mod;
-          } else if (str.includes('就寝前')) {
-            state['就寝前'] = true;
-          } else if (str.includes('頓服')) {
-            state['頓服'] = true;
-          } else if (mod) {
-            globalMeal = mod;
-          }
+          if (str.includes('朝')) { state['朝'].active = true; if (mod) state['朝'].meal = mod; }
+          else if (str.includes('昼')) { state['昼'].active = true; if (mod) state['昼'].meal = mod; }
+          else if (str.includes('夕')) { state['夕'].active = true; if (mod) state['夕'].meal = mod; }
+          else if (str.includes('就寝前')) state['就寝前'] = true;
+          else if (str.includes('頓服')) state['頓服'] = true;
+          else if (mod) globalMeal = mod;
         });
-
         if (globalMeal) {
           MEAL_SLOTS.forEach(slot => {
-            if (state[slot].active && !state[slot].meal) {
-              state[slot].meal = globalMeal;
-            }
+            if (state[slot].active && !state[slot].meal) state[slot].meal = globalMeal;
           });
         }
-
         return state;
       }
 
@@ -1071,9 +524,7 @@
           if (!targetScreen) return;
           stopScanner();
           stopLogScanner();
-          [step1, step2, stepCarte].forEach(s => {
-            if (s) s.classList.remove('active');
-          });
+          [step1, step2, stepCarte].forEach(s => { if (s) s.classList.remove('active'); });
           targetScreen.classList.add('active');
           const contentEl = document.querySelector('.app-content');
           if (contentEl) contentEl.scrollTop = 0;
@@ -1134,9 +585,7 @@
         }
 
         const editCurrentMedBtn = document.getElementById('edit-current-patient-med-btn');
-        if (editCurrentMedBtn) {
-          editCurrentMedBtn.addEventListener('click', openEditMedForCurrentPatient);
-        }
+        if (editCurrentMedBtn) editCurrentMedBtn.addEventListener('click', openEditMedForCurrentPatient);
 
         const deleteCurrentPatientBtn = document.getElementById('delete-current-patient-btn');
         if (deleteCurrentPatientBtn) {
@@ -1163,9 +612,7 @@
 
         if (patientInput && patientSelect) {
           patientInput.addEventListener('input', () => {
-            if (patientInput.value.trim() !== '') {
-              patientSelect.value = '';
-            }
+            if (patientInput.value.trim() !== '') patientSelect.value = '';
           });
 
           patientSelect.addEventListener('change', (e) => {
@@ -1230,19 +677,8 @@
           showScreen(step2);
         }
 
-        if (editScheduleForm) {
-          editScheduleForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            proceedToStep2();
-          });
-        }
-
-        if (nextStepBtn) {
-          nextStepBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            proceedToStep2();
-          });
-        }
+        if (editScheduleForm) editScheduleForm.addEventListener('submit', (e) => { e.preventDefault(); proceedToStep2(); });
+        if (nextStepBtn) nextStepBtn.addEventListener('click', (e) => { e.preventDefault(); proceedToStep2(); });
 
         const addMedicineForm = document.getElementById('add-medicine-form');
         if (addMedicineForm) {
@@ -1261,15 +697,10 @@
             const mealModifier = selectedMealRadio ? selectedMealRadio.value : '';
 
             const formattedTimings = checkedTimings.map(t => {
-              if (MEAL_SLOTS.includes(t) && mealModifier) {
-                return `${t}（${mealModifier}）`;
-              }
+              if (MEAL_SLOTS.includes(t) && mealModifier) return `${t}（${mealModifier}）`;
               return t;
             });
-
-            if (formattedTimings.length === 0 && mealModifier) {
-              formattedTimings.push(mealModifier);
-            }
+            if (formattedTimings.length === 0 && mealModifier) formattedTimings.push(mealModifier);
 
             draftPatient.meds.push({
               name: name,
@@ -1350,11 +781,7 @@
           patientSelect.innerHTML = '<option value="">-- 患者を選択してください --</option>' +
             appData.patients.map(p => {
               const sampleTag = String(p.id) === '1001' ? '（例）' : '';
-              return `
-                <option value="${p.id}" ${String(p.id) === String(appData.currentPatientId) ? 'selected' : ''}>
-                  [ID: ${p.id}] ${p.name}${sampleTag}
-                </option>
-              `;
+              return `<option value="${p.id}" ${String(p.id) === String(appData.currentPatientId) ? 'selected' : ''}>[ID: ${p.id}] ${p.name}${sampleTag}</option>`;
             }).join('');
         }
 
@@ -1387,30 +814,18 @@
           draftPatient.meds.forEach((med, idx) => {
             const li = document.createElement('li');
             li.className = 'med-edit-card';
-
             const pDate = med.prescribedDate || getTodaySlashStr();
-            const newBadge = med.isNewlyAdded
-              ? '<span style="background:#ff922b;color:#fff;font-size:0.7rem;padding:1px 6px;border-radius:4px;margin-right:5px;">追加</span>'
-              : '';
-
+            const newBadge = med.isNewlyAdded ? '<span style="background:#ff922b;color:#fff;font-size:0.7rem;padding:1px 6px;border-radius:4px;margin-right:5px;">追加</span>' : '';
             const slotState = parseMedTimings(med.timing);
 
             const slotsHtml = MEAL_SLOTS.map(slot => {
               const isChecked = slotState[slot].active;
               const currentMeal = slotState[slot].meal;
-              const optionsHtml = MEAL_OPTIONS.map(opt =>
-                `<option value="${opt.value}" ${currentMeal === opt.value ? 'selected' : ''}>${opt.label}</option>`
-              ).join('');
-
+              const optionsHtml = MEAL_OPTIONS.map(opt => `<option value="${opt.value}" ${currentMeal === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('');
               return `
                 <div class="meal-slot-row">
-                  <label class="meal-slot-check">
-                    <input type="checkbox" class="slot-active-cb" data-slot="${slot}" ${isChecked ? 'checked' : ''}>
-                    ${slot}
-                  </label>
-                  <select class="meal-slot-select" data-slot="${slot}" ${isChecked ? '' : 'disabled'}>
-                    ${optionsHtml}
-                  </select>
+                  <label class="meal-slot-check"><input type="checkbox" class="slot-active-cb" data-slot="${slot}" ${isChecked ? 'checked' : ''}>${slot}</label>
+                  <select class="meal-slot-select" data-slot="${slot}" ${isChecked ? '' : 'disabled'}>${optionsHtml}</select>
                 </div>
               `;
             }).join('');
@@ -1423,9 +838,7 @@
                 </div>
                 <button type="button" class="del-med-btn">削除</button>
               </div>
-              <div class="med-meal-slots">
-                ${slotsHtml}
-              </div>
+              <div class="med-meal-slots">${slotsHtml}</div>
               <div class="extra-timing-row">
                 <label><input type="checkbox" class="extra-slot-cb" data-slot="就寝前" ${slotState['就寝前'] ? 'checked' : ''}> 就寝前</label>
                 <label><input type="checkbox" class="extra-slot-cb" data-slot="頓服" ${slotState['頓服'] ? 'checked' : ''}> 頓服</label>
@@ -1440,18 +853,13 @@
                 '就寝前': false,
                 '頓服': false
               };
-
               MEAL_SLOTS.forEach(slot => {
                 const cb = li.querySelector(`.slot-active-cb[data-slot="${slot}"]`);
                 const sel = li.querySelector(`.meal-slot-select[data-slot="${slot}"]`);
                 const active = cb ? cb.checked : false;
                 if (sel) sel.disabled = !active;
-                updatedState[slot] = {
-                  active,
-                  meal: sel ? sel.value : ''
-                };
+                updatedState[slot] = { active, meal: sel ? sel.value : '' };
               });
-
               const sleepCb = li.querySelector('.extra-slot-cb[data-slot="就寝前"]');
               const tonpukuCb = li.querySelector('.extra-slot-cb[data-slot="頓服"]');
               updatedState['就寝前'] = sleepCb ? sleepCb.checked : false;
@@ -1461,20 +869,13 @@
               upsertPatientAndSave(draftPatient);
             };
 
-            li.querySelectorAll('.slot-active-cb, .extra-slot-cb').forEach(cb => {
-              cb.addEventListener('change', syncCardTimings);
-            });
-
-            li.querySelectorAll('.meal-slot-select').forEach(sel => {
-              sel.addEventListener('change', syncCardTimings);
-            });
-
+            li.querySelectorAll('.slot-active-cb, .extra-slot-cb').forEach(cb => cb.addEventListener('change', syncCardTimings));
+            li.querySelectorAll('.meal-slot-select').forEach(sel => sel.addEventListener('change', syncCardTimings));
             li.querySelector('.del-med-btn').addEventListener('click', () => {
               draftPatient.meds.splice(idx, 1);
               upsertPatientAndSave(draftPatient);
               renderDraftMedicineList();
             });
-
             medicineList.appendChild(li);
           });
         }
@@ -1482,16 +883,11 @@
         function renderIntakeLogTable(patient) {
           const area = document.getElementById('carte-intake-log-area');
           if (!area) return;
-
           const logs = patient.intakeLogs || {};
           const todayStr = getTodayDateStr();
           const dateSet = new Set([todayStr, ...Object.keys(logs)]);
           const sortedDates = Array.from(dateSet).sort().reverse();
-
-          const hasMedForSlot = (slot) => {
-            return (patient.meds || []).some(m => Array.isArray(m.timing) && m.timing.some(t => String(t).includes(slot)));
-          };
-
+          const hasMedForSlot = (slot) => (patient.meds || []).some(m => Array.isArray(m.timing) && m.timing.some(t => String(t).includes(slot)));
           const formatCell = (dateStr, slot) => {
             const st = logs[dateStr]?.[slot];
             if (st === 'taken') return '<span class="mark-ok">⭕</span>';
@@ -1502,33 +898,10 @@
 
           const rowsHtml = sortedDates.map(d => {
             const label = d === todayStr ? `${formatMonthDayLabel(d)} (今日)` : formatMonthDayLabel(d);
-            return `
-              <tr>
-                <td class="date-col">${label}</td>
-                <td>${formatCell(d, '朝')}</td>
-                <td>${formatCell(d, '昼')}</td>
-                <td>${formatCell(d, '夕')}</td>
-              </tr>
-            `;
+            return `<tr><td class="date-col">${label}</td><td>${formatCell(d, '朝')}</td><td>${formatCell(d, '昼')}</td><td>${formatCell(d, '夕')}</td></tr>`;
           }).join('');
 
-          area.innerHTML = `
-            <div class="intake-log-scroll">
-              <table class="intake-log-table">
-                <thead>
-                  <tr>
-                    <th style="text-align:left; padding-left:8px;">日付（全履歴）</th>
-                    <th>朝</th>
-                    <th>昼</th>
-                    <th>夕</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rowsHtml}
-                </tbody>
-              </table>
-            </div>
-          `;
+          area.innerHTML = `<div class="intake-log-scroll"><table class="intake-log-table"><thead><tr><th style="text-align:left; padding-left:8px;">日付（全履歴）</th><th>朝</th><th>昼</th><th>夕</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
         }
 
         function renderCarteScreen(patientId) {
@@ -1537,11 +910,7 @@
           if (carteSelect) {
             carteSelect.innerHTML = appData.patients.map(p => {
               const sampleTag = String(p.id) === '1001' ? '（例）' : '';
-              return `
-                <option value="${p.id}" ${String(p.id) === String(patientId) ? 'selected' : ''}>
-                  [ID: ${p.id}] ${p.name} 様${sampleTag}
-                </option>
-              `;
+              return `<option value="${p.id}" ${String(p.id) === String(patientId) ? 'selected' : ''}>[ID: ${p.id}] ${p.name} 様${sampleTag}</option>`;
             }).join('');
           }
 
@@ -1549,9 +918,7 @@
           if (!patient) return;
 
           const delBtn = document.getElementById('delete-current-patient-btn');
-          if (delBtn) {
-            delBtn.style.display = String(patient.id) === '1001' ? 'none' : 'block';
-          }
+          if (delBtn) delBtn.style.display = String(patient.id) === '1001' ? 'none' : 'block';
 
           const issuedIdEl = document.getElementById('carte-issued-id');
           if (issuedIdEl) issuedIdEl.textContent = patient.id;
@@ -1565,9 +932,7 @@
               syncBox.id = 'sync-code-box';
               syncBox.style.cssText = 'margin-top:8px; padding-top:8px; border-top:1px dashed #7fb3d5;';
               syncBox.innerHTML = `
-                <div style="font-size:0.76rem; font-weight:700; color:#1f618d; margin-bottom:4px;">
-                  患者側スマホ連携用（QRコード または 連携コード）
-                </div>
+                <div style="font-size:0.76rem; font-weight:700; color:#1f618d; margin-bottom:4px;">患者側スマホ連携用（QRコード または 連携コード）</div>
                 <div style="display:flex; gap:4px; margin-bottom:6px;">
                   <input type="text" id="sync-code-input" readonly style="font-size:0.76rem; padding:5px 7px; margin:0; background:#fff; border:1px solid #2980b9; border-radius:6px;">
                   <button type="button" id="copy-sync-code-btn" style="background:#2980b9; color:#fff; border:none; border-radius:6px; padding:5px 11px; font-size:0.78rem; font-weight:700; white-space:nowrap; cursor:pointer;">コピー</button>
@@ -1577,37 +942,26 @@
                 </div>
               `;
               banner.appendChild(syncBox);
-
               document.getElementById('copy-sync-code-btn').addEventListener('click', () => {
-                const val = document.getElementById('sync-code-input').value;
-                copyTextSafely(val);
+                copyTextSafely(document.getElementById('sync-code-input').value);
                 alert('最新の連携コードをコピーしました！');
               });
             }
-
             const syncInput = document.getElementById('sync-code-input');
             if (syncInput) syncInput.value = syncCode;
-
             const qrImg = document.getElementById('sync-qr-img');
-            if (qrImg) {
-              qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(syncCode)}`;
-            }
+            if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(syncCode)}`;
           }
 
-          const carteName = document.getElementById('carte-name');
-          const carteDate = document.getElementById('carte-date');
-          const carteMemo = document.getElementById('carte-memo');
-          if (carteName) carteName.textContent = patient.name;
-          if (carteDate) carteDate.textContent = `更新日: ${patient.updatedAt || getTodaySlashStr()}`;
-          if (carteMemo) carteMemo.value = patient.memo || '';
+          if (document.getElementById('carte-name')) document.getElementById('carte-name').textContent = patient.name;
+          if (document.getElementById('carte-date')) document.getElementById('carte-date').textContent = `更新日: ${patient.updatedAt || getTodaySlashStr()}`;
+          if (document.getElementById('carte-memo')) document.getElementById('carte-memo').value = patient.memo || '';
 
           renderIntakeLogTable(patient);
 
           const schedContainer = document.getElementById('carte-schedule-list');
           if (schedContainer) {
-            schedContainer.innerHTML = (patient.schedule || []).map(s => `
-              <div><strong>${s.label}:</strong> ${s.time}</div>
-            `).join('');
+            schedContainer.innerHTML = (patient.schedule || []).map(s => `<div><strong>${s.label}:</strong> ${s.time}</div>`).join('');
           }
 
           const medContainer = document.getElementById('carte-med-list');
@@ -1617,15 +971,7 @@
             } else {
               medContainer.innerHTML = patient.meds.map(m => {
                 const pDate = m.prescribedDate || patient.updatedAt || '記録なし';
-                return `
-                  <li>
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-                      <strong>${m.name}（${m.dosage}）</strong>
-                      <span class="prescribed-date-badge">処方日: ${pDate}</span>
-                    </div>
-                    <div style="color:#27ae60; font-weight:bold; margin-top:3px;">服用: ${(m.timing || []).join('・') || '指定なし'}</div>
-                  </li>
-                `;
+                return `<li><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;"><strong>${m.name}（${m.dosage}）</strong><span class="prescribed-date-badge">処方日: ${pDate}</span></div><div style="color:#27ae60; font-weight:bold; margin-top:3px;">服用: ${(m.timing || []).join('・') || '指定なし'}</div></li>`;
               }).join('');
             }
           }
@@ -1636,10 +982,7 @@
         const readerContainer = document.getElementById('qr-reader-container');
 
         function ensureQrScript(onReady) {
-          if (typeof Html5Qrcode !== 'undefined') {
-            onReady();
-            return;
-          }
+          if (typeof Html5Qrcode !== 'undefined') { onReady(); return; }
           const script = document.createElement('script');
           script.src = 'https://unpkg.com/html5-qrcode';
           script.onload = onReady;
@@ -1653,35 +996,23 @@
               if (!readerContainer) return;
               readerContainer.style.display = 'block';
               html5QrCode = new Html5Qrcode('qr-reader');
-              html5QrCode.start(
-                { facingMode: 'environment' },
-                { fps: 10 },
-                (decodedText) => {
-                  parseMedicineQR(decodedText);
-                  stopScanner();
-                },
-                () => {}
-              ).catch(err => {
+              html5QrCode.start({ facingMode: 'environment' }, { fps: 10 }, (decodedText) => {
+                parseMedicineQR(decodedText);
+                stopScanner();
+              }, () => {}).catch(err => {
                 alert('カメラの起動に失敗しました: ' + err);
                 readerContainer.style.display = 'none';
               });
             });
           });
         }
-
         if (stopBtn) stopBtn.addEventListener('click', stopScanner);
 
         function stopScanner() {
           if (html5QrCode) {
             const ref = html5QrCode;
             html5QrCode = null;
-            try {
-              if (ref.isScanning) {
-                ref.stop().then(() => ref.clear()).catch(() => {});
-              } else {
-                ref.clear();
-              }
-            } catch (e) {}
+            try { if (ref.isScanning) ref.stop().then(() => ref.clear()).catch(() => {}); else ref.clear(); } catch (e) {}
           }
           if (readerContainer) readerContainer.style.display = 'none';
         }
@@ -1696,121 +1027,69 @@
               if (!logReaderContainer) return;
               logReaderContainer.style.display = 'block';
               logQrScanner = new Html5Qrcode('log-qr-reader');
-              logQrScanner.start(
-                { facingMode: 'environment' },
-                { fps: 10 },
-                (decodedText) => {
-                  stopLogScanner();
-                  try {
-                    const parsed = decodePatientLogCode(decodedText);
-                    appData = getData();
-                    let target = appData.patients.find(p => String(p.id) === String(parsed.id));
-                    if (!target) {
-                      target = sanitizePatient({
-                        id: parsed.id,
-                        name: parsed.name || `患者 ${parsed.id}`,
-                        updatedAt: getTodaySlashStr(),
-                        schedule: JSON.parse(JSON.stringify(defaultSchedule)),
-                        meds: [],
-                        intakeLogs: {}
-                      });
-                    }
-                    target.intakeLogs = { ...(target.intakeLogs || {}), ...(parsed.intakeLogs || {}) };
-                    upsertPatientAndSave(target);
-                    renderPatientSelect();
-                    renderCarteScreen(target.id);
-                    alert(`✅ ${target.name} 様の飲んだ記録（⭕/❌）をすべて反映・保存しました！`);
-                  } catch (e) {
-                    alert('患者側の「飲んだ記録QR」を映してください。');
+              logQrScanner.start({ facingMode: 'environment' }, { fps: 10 }, (decodedText) => {
+                stopLogScanner();
+                try {
+                  const parsed = decodePatientLogCode(decodedText);
+                  appData = getData();
+                  let target = appData.patients.find(p => String(p.id) === String(parsed.id));
+                  if (!target) {
+                    target = sanitizePatient({ id: parsed.id, name: parsed.name || `患者 ${parsed.id}`, updatedAt: getTodaySlashStr(), schedule: JSON.parse(JSON.stringify(defaultSchedule)), meds: [], intakeLogs: {} });
                   }
-                },
-                () => {}
-              ).catch(err => {
+                  target.intakeLogs = { ...(target.intakeLogs || {}), ...(parsed.intakeLogs || {}) };
+                  upsertPatientAndSave(target);
+                  renderPatientSelect();
+                  renderCarteScreen(target.id);
+                  alert(`✅ ${target.name} 様の飲んだ記録を反映・保存しました！`);
+                } catch (e) {
+                  alert('患者側の「飲んだ記録QR」を映してください。');
+                }
+              }, () => {}).catch(err => {
                 alert('カメラの起動に失敗しました: ' + err);
                 logReaderContainer.style.display = 'none';
               });
             });
           });
         }
-
         if (stopLogScanBtn) stopLogScanBtn.addEventListener('click', stopLogScanner);
 
         function stopLogScanner() {
           if (logQrScanner) {
             const ref = logQrScanner;
             logQrScanner = null;
-            try {
-              if (ref.isScanning) {
-                ref.stop().then(() => ref.clear()).catch(() => {});
-              } else {
-                ref.clear();
-              }
-            } catch (e) {}
+            try { if (ref.isScanning) ref.stop().then(() => ref.clear()).catch(() => {}); else ref.clear(); } catch (e) {}
           }
           if (logReaderContainer) logReaderContainer.style.display = 'none';
         }
 
-        function cleanProductName(text) {
-          return text.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, '').trim();
-        }
+        function cleanProductName(text) { return text.replace(/(https?:\/\/[^\s]+|www\.[^\s]+)/g, '').trim(); }
 
         function parseMedicineQR(text) {
-          let medName = '';
-          let dosage = '';
-          let timings = [];
-          let mealModifier = '';
-
+          let medName = '', dosage = '', timings = [], mealModifier = '';
           const lines = text.split('\n');
           let isJahis = false;
-
           lines.forEach(line => {
             const cols = line.split(',');
-            if (cols[0] === '201' || cols[0] === '281') {
-              isJahis = true;
-              medName = cols[4] || cols[3] || medName;
-              if (cols[5]) dosage = cols[5] + (cols[6] || '');
-            }
-            if (cols[0] === '301' || cols[0] === '311') {
-              const usageText = cols[4] || '';
-              extractTimings(usageText, timings);
-              const mod = extractMealModifier(usageText);
-              if (mod) mealModifier = mod;
-            }
+            if (cols[0] === '201' || cols[0] === '281') { isJahis = true; medName = cols[4] || cols[3] || medName; if (cols[5]) dosage = cols[5] + (cols[6] || ''); }
+            if (cols[0] === '301' || cols[0] === '311') { const usageText = cols[4] || ''; extractTimings(usageText, timings); const mod = extractMealModifier(usageText); if (mod) mealModifier = mod; }
           });
-
           if (!isJahis) {
             try {
               const data = JSON.parse(text);
               medName = data.name || '';
               dosage = data.dosage || '';
-              if (Array.isArray(data.timing)) {
-                data.timing.forEach(t => {
-                  extractTimings(t, timings);
-                  const mod = extractMealModifier(t);
-                  if (mod) mealModifier = mod;
-                });
-              }
+              if (Array.isArray(data.timing)) data.timing.forEach(t => { extractTimings(t, timings); const mod = extractMealModifier(t); if (mod) mealModifier = mod; });
             } catch (e) {
               medName = text.split(/\s+/)[0] || text;
               extractTimings(text, timings);
               mealModifier = extractMealModifier(text);
             }
           }
-
           medName = cleanProductName(medName);
-
           if (medName && document.getElementById('med-name')) document.getElementById('med-name').value = medName;
           if (dosage && document.getElementById('med-dosage')) document.getElementById('med-dosage').value = dosage;
-
-          const checkboxes = document.querySelectorAll('input[name="med-timing"]');
-          checkboxes.forEach(cb => {
-            cb.checked = timings.includes(cb.value);
-          });
-
-          const mealRadios = document.querySelectorAll('input[name="med-meal-timing"]');
-          mealRadios.forEach(rb => {
-            rb.checked = (rb.value === mealModifier);
-          });
+          document.querySelectorAll('input[name="med-timing"]').forEach(cb => { cb.checked = timings.includes(cb.value); });
+          document.querySelectorAll('input[name="med-meal-timing"]').forEach(rb => { rb.checked = (rb.value === mealModifier); });
         }
 
         function extractTimings(str, targetArray) {
@@ -1822,11 +1101,8 @@
         }
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+      else initApp();
     })();
   </script>
 </body>
